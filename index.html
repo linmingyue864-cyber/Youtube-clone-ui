@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --bg2: #1f1f1f;
+      --bg3: #272727;
+      --bg4: #3f3f3f;
+      --text: #f1f1f1;
+      --text2: #aaaaaa;
+      --red: #ff0000;
+      --border: #303030;
+      --hover: rgba(255,255,255,0.1);
+      --header-h: 56px;
+      --sidebar-w: 240px;
+      --sidebar-mini-w: 72px;
+    }
+    .light {
+      --bg: #ffffff;
+      --bg2: #f2f2f2;
+      --bg3: #e5e5e5;
+      --bg4: #cccccc;
+      --text: #0f0f0f;
+      --text2: #606060;
+      --border: #e0e0e0;
+      --hover: rgba(0,0,0,0.05);
+    }
+
+    body { background: var(--bg); color: var(--text); font-family: 'Roboto', Arial, sans-serif; font-size: 14px; overflow-x: hidden; }
+
+    /* ---- SCROLLBAR ---- */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 4px; }
+
+    /* ---- HEADER ---- */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--header-h); background: var(--bg);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-left { display: flex; align-items: center; gap: 8px; min-width: 180px; }
+    .menu-btn { background: none; border: none; color: var(--text); cursor: pointer; padding: 8px; border-radius: 50%; display: flex; }
+    .menu-btn:hover { background: var(--hover); }
+    .logo { display: flex; align-items: center; gap: 4px; text-decoration: none; }
+    .logo svg { width: 90px; height: 20px; }
+    .logo-yt { fill: var(--red); }
+    .logo-text { fill: var(--text); }
+
+    .header-center { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 680px; }
+    .search-form { display: flex; flex: 1; height: 40px; }
+    .search-input {
+      flex: 1; background: var(--bg); border: 1px solid var(--border);
+      border-right: none; border-radius: 20px 0 0 20px;
+      padding: 0 16px; color: var(--text); font-size: 16px; outline: none;
+    }
+    .search-input:focus { border-color: #1c62b9; }
+    .search-btn {
+      width: 64px; background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 0 20px 20px 0; cursor: pointer; color: var(--text); display: flex; align-items: center; justify-content: center;
+    }
+    .search-btn:hover { background: var(--bg3); }
+    .mic-btn {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--bg2);
+      border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; justify-content: center;
+    }
+    .mic-btn:hover { background: var(--bg3); }
+
+    .header-right { display: flex; align-items: center; gap: 8px; min-width: 180px; justify-content: flex-end; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 50%; background: none;
+      border: none; cursor: pointer; color: var(--text); display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .icon-btn:hover { background: var(--hover); }
+    .notif-badge {
+      position: absolute; top: 2px; right: 2px;
+      background: var(--red); color: #fff; font-size: 10px; font-weight: 700;
+      border-radius: 10px; padding: 1px 4px; min-width: 16px; text-align: center;
+    }
+    .sign-in-btn {
+      display: flex; align-items: center; gap: 6px; padding: 8px 14px;
+      border: 1px solid #3ea6ff; border-radius: 20px; background: none;
+      color: #3ea6ff; font-size: 14px; font-weight: 500; cursor: pointer;
+    }
+    .sign-in-btn:hover { background: rgba(62,166,255,0.1); }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%; background: #065fd4;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; cursor: pointer; color: #fff;
+    }
+
+    /* ---- SIDEBAR ---- */
+    sidebar, .sidebar {
+      position: fixed; top: var(--header-h); left: 0; bottom: 0;
+      width: var(--sidebar-w); background: var(--bg);
+      overflow-y: auto; z-index: 50; transition: width 0.2s, transform 0.2s;
+      border-right: 1px solid transparent;
+    }
+    .sidebar.mini { width: var(--sidebar-mini-w); }
+    .sidebar.hidden { transform: translateX(-100%); }
+
+    .sidebar-section { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .sidebar-section:last-child { border-bottom: none; }
+    .sidebar-label {
+      font-size: 13px; font-weight: 600; color: var(--text); padding: 8px 24px 4px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 24px;
+      padding: 0 24px; height: 40px; cursor: pointer; border-radius: 10px;
+      margin: 0 8px; text-decoration: none; color: var(--text);
+    }
+    .sidebar-item:hover { background: var(--hover); }
+    .sidebar-item.active { background: var(--bg3); font-weight: 600; }
+    .sidebar-item svg, .sidebar-item .icon { width: 24px; height: 24px; flex-shrink: 0; }
+    .sidebar-item span { font-size: 14px; white-space: nowrap; overflow: hidden; }
+    .sidebar.mini .sidebar-item { justify-content: center; padding: 0; }
+    .sidebar.mini .sidebar-item span, .sidebar.mini .sidebar-label { display: none; }
+    .sidebar.mini .sidebar-item { flex-direction: column; gap: 4px; height: 56px; padding: 6px 0; }
+    .sidebar.mini .sidebar-item .mini-label { font-size: 10px; display: block !important; }
+
+    /* ---- MAIN ---- */
+    main {
+      margin-top: var(--header-h); margin-left: var(--sidebar-w);
+      transition: margin-left 0.2s;
+      min-height: calc(100vh - var(--header-h));
+    }
+    main.mini { margin-left: var(--sidebar-mini-w); }
+    main.full { margin-left: 0; }
+
+    /* CHIPS */
+    .chips-bar {
+      position: sticky; top: var(--header-h); z-index: 40;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+      padding: 12px 0; display: flex; gap: 8px; overflow-x: auto; padding-left: 24px;
+    }
+    .chips-bar::-webkit-scrollbar { height: 0; }
+    .chip {
+      flex-shrink: 0; padding: 6px 14px; border-radius: 8px;
+      background: var(--bg2); color: var(--text); cursor: pointer; border: none; font-size: 14px;
+    }
+    .chip:hover { background: var(--bg3); }
+    .chip.active { background: var(--text); color: var(--bg); }
+
+    /* VIDEO GRID */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px 8px;
+      padding: 24px 24px 40px;
+    }
+
+    .video-card { cursor: pointer; }
+    .thumb-wrap {
+      position: relative; border-radius: 12px; overflow: hidden;
+      background: var(--bg3); aspect-ratio: 16/9;
+    }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-wrap .duration {
+      position: absolute; bottom: 6px; right: 6px;
+      background: rgba(0,0,0,0.8); color: #fff; font-size: 12px; font-weight: 600;
+      padding: 2px 5px; border-radius: 4px;
+    }
+    .thumb-wrap .progress-bar {
+      position: absolute; bottom: 0; left: 0; height: 3px; background: var(--red);
+    }
+    .thumb-wrap:hover img { transform: scale(1.03); transition: transform 0.3s; }
+
+    .video-info { display: flex; gap: 12px; padding: 12px 4px 4px; }
+    .channel-avatar {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
+      background: var(--bg3); display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; color: #fff;
+    }
+    .channel-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .video-meta { flex: 1; min-width: 0; }
+    .video-title {
+      font-weight: 600; font-size: 14px; line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .video-channel { color: var(--text2); font-size: 13px; }
+    .video-stats { color: var(--text2); font-size: 13px; }
+    .verified-icon { display: inline-block; width: 12px; height: 12px; background: var(--text2); border-radius: 50%; margin-left: 3px; vertical-align: middle; position: relative; }
+    .verified-icon::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--bg); font-weight: 900; }
+
+    /* VIDEO PLAYER PAGE */
+    .player-page {
+      display: none; position: fixed; inset: var(--header-h) 0 0 0;
+      background: var(--bg); z-index: 60; overflow-y: auto;
+    }
+    .player-page.show { display: flex; }
+    .player-main { flex: 1; min-width: 0; padding: 24px 24px 24px 24px; }
+    .player-video-wrap {
+      position: relative; width: 100%; aspect-ratio: 16/9;
+      background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 16px;
+    }
+    .player-video-wrap video, .player-video-wrap iframe { width: 100%; height: 100%; border: none; }
+    .player-placeholder {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px; cursor: pointer;
+    }
+    .play-big {
+      width: 72px; height: 72px; background: rgba(255,255,255,0.15); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .player-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; line-height: 1.4; }
+    .player-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+    }
+    .player-views { color: var(--text2); font-size: 14px; }
+    .player-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .action-btn {
+      display: flex; align-items: center; gap: 6px; padding: 8px 14px;
+      border-radius: 20px; background: var(--bg2); border: none;
+      color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer;
+    }
+    .action-btn:hover { background: var(--bg3); }
+    .action-btn.like { border-right: 1px solid var(--border); border-radius: 20px 0 0 20px; }
+    .action-btn.dislike { border-radius: 0 20px 20px 0; margin-left: -8px; }
+    .like-group { display: flex; }
+    .channel-info {
+      display: flex; align-items: center; gap: 12px; padding: 16px 0;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      flex-wrap: wrap; gap: 12px;
+    }
+    .channel-info-right { margin-left: auto; }
+    .sub-btn {
+      padding: 10px 16px; border-radius: 20px; background: var(--text); color: var(--bg);
+      border: none; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .sub-btn.subscribed { background: var(--bg2); color: var(--text); }
+    .sub-btn:hover { opacity: 0.9; }
+    .description-box {
+      background: var(--bg2); border-radius: 12px; padding: 16px; margin: 16px 0; cursor: pointer;
+    }
+    .description-box .desc-text { font-size: 14px; line-height: 1.6; color: var(--text); }
+    .desc-short { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* COMMENTS */
+    .comments-section { margin-top: 24px; }
+    .comments-header { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+    .comment-input-row { display: flex; gap: 12px; margin-bottom: 24px; }
+    .comment-input {
+      flex: 1; background: none; border: none; border-bottom: 1px solid var(--border);
+      color: var(--text); font-size: 14px; padding: 6px 0; outline: none;
+    }
+    .comment-input:focus { border-bottom-color: var(--text); }
+    .comment { display: flex; gap: 12px; margin-bottom: 20px; }
+    .comment-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .comment-body {}
+    .comment-author { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+    .comment-author span { color: var(--text2); font-weight: 400; margin-left: 8px; }
+    .comment-text { font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
+    .comment-actions { display: flex; gap: 12px; align-items: center; }
+    .cmt-btn { background: none; border: none; color: var(--text2); cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 13px; }
+    .cmt-btn:hover { color: var(--text); }
+
+    /* SIDEBAR PLAYER */
+    .player-sidebar {
+      width: 400px; flex-shrink: 0; padding: 0 24px 24px 8px; overflow-y: auto;
+    }
+    .up-next { font-weight: 700; font-size: 16px; padding: 24px 0 12px; }
+    .mini-video-card { display: flex; gap: 8px; margin-bottom: 8px; cursor: pointer; border-radius: 8px; padding: 4px; }
+    .mini-video-card:hover { background: var(--hover); }
+    .mini-thumb { width: 168px; flex-shrink: 0; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: var(--bg3); position: relative; }
+    .mini-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .mini-thumb .duration { position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.8); color: #fff; font-size: 11px; font-weight: 600; padding: 1px 4px; border-radius: 3px; }
+    .mini-info { flex: 1; min-width: 0; }
+    .mini-title { font-size: 13px; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
+    .mini-channel { font-size: 12px; color: var(--text2); }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--bg3); color: var(--text); padding: 12px 24px; border-radius: 8px;
+      font-size: 14px; z-index: 9999; transition: transform 0.3s;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* SEARCH OVERLAY */
+    .search-results { display: none; }
+    .search-results.show { display: block; }
+    .search-list { padding: 12px 24px; }
+    .search-item { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .search-item:hover { background: var(--hover); }
+    .search-thumb { width: 240px; flex-shrink: 0; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: var(--bg3); }
+    .search-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .search-info { padding: 8px 0; }
+    .search-title { font-size: 18px; font-weight: 400; margin-bottom: 8px; }
+    .search-meta { font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+    .search-desc { font-size: 14px; color: var(--text2); }
+
+    /* SHORTS */
+    .shorts-row { padding: 24px 24px 0; }
+    .shorts-label { font-size: 20px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .shorts-label .shorts-icon { background: var(--red); width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+    .shorts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .short-card { cursor: pointer; }
+    .short-thumb { aspect-ratio: 9/16; border-radius: 12px; overflow: hidden; background: var(--bg3); position: relative; }
+    .short-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .short-info { padding: 8px 4px; }
+    .short-title { font-size: 13px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .short-views { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1100px) { .player-sidebar { width: 320px; } }
+    @media (max-width: 900px) {
+      .player-page.show { flex-direction: column; }
+      .player-sidebar { width: 100%; padding: 0 16px 24px; }
+      .player-main { padding: 12px 16px; }
+      .sidebar { transform: translateX(-100%); border-right: 1px solid var(--border); }
+      .sidebar.open { transform: translateX(0); }
+      main { margin-left: 0 !important; }
+      .video-grid { padding: 12px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .header-center { max-width: unset; }
+      .mic-btn { display: none; }
+      .logo svg { width: 70px; }
+      .video-grid { padding: 8px; grid-template-columns: 1fr; }
+      .search-thumb { width: 140px; }
+      .search-title { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <button class="menu-btn" onclick="toggleSidebar()" title="Menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+      </svg>
+    </button>
+    <a class="logo" href="#" onclick="goHome()">
+      <svg viewBox="0 0 90 20" xmlns="http://www.w3.org/2000/svg">
+        <rect class="logo-yt" x="0" y="0" width="28" height="20" rx="5"/>
+        <polygon points="11,6 11,14 20,10" fill="white"/>
+        <text class="logo-text" x="34" y="15" font-family="Arial" font-weight="bold" font-size="14">YouTube</text>
+      </svg>
+    </a>
+  </div>
+
+  <div class="header-center">
+    <form class="search-form" onsubmit="doSearch(event)">
+      <input class="search-input" id="searchInput" type="text" placeholder="Tìm kiếm" autocomplete="off" />
+      <button class="search-btn" type="submit" title="Tìm kiếm">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+          <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+        </svg>
+      </button>
+    </form>
+    <button class="mic-btn" title="Tìm kiếm bằng giọng nói" onclick="showToast('Tính năng tìm kiếm bằng giọng nói')">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+        <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="header-right">
+    <button class="icon-btn" onclick="showToast('Tải video lên')" title="Tạo">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+      </svg>
+    </button>
+    <button class="icon-btn" title="YouTube Apps" onclick="showToast('Ứng dụng YouTube')">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M6.5 10h-2v7h2v-7zm6 0h-2v7h2v-7zm8.5 9H2v2h19v-2zm-2.5-9h-2v7h2v-7zM11.5 1L2 6v2h19V6l-9.5-5z"/>
+      </svg>
+    </button>
+    <button class="icon-btn" title="Thông báo" onclick="showToast('Thông báo')">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+      </svg>
+      <span class="notif-badge">9+</span>
+    </button>
+    <button class="icon-btn" title="Chủ đề tối/sáng" onclick="toggleTheme()">
+      <svg id="themeIcon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-12.37l-1.06 1.06a.996.996 0 0 0 0 1.41c.39.39 1.03.39 1.41 0l1.06-1.06a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0zM7.05 18.36l-1.06 1.06a.996.996 0 0 0 0 1.41c.39.39 1.03.39 1.41 0l1.06-1.06a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0z"/>
+      </svg>
+    </button>
+    <div id="userArea">
+      <button class="sign-in-btn" onclick="signIn()">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="#3ea6ff">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+        </svg>
+        Đăng nhập
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar mini" id="sidebar">
+  <div class="sidebar-section">
+    <a class="sidebar-item active" href="#" onclick="goHome();return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Trang chủ</span>
+      <span class="mini-label" style="display:none">Trang chủ</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="showToast('Shorts');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M17.77 10.32l-1.2-.5L18 9c.93-.09 1.59-.78 1.84-1.67l-5.05-2.07a1.87 1.87 0 0 0-2.41 1.02L10.99 9H9C7.9 9 7 9.9 7 11v8c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2v-6.7c0-.84-.51-1.58-1.23-1.98zM12 18l-3-4h2v-4l3 4h-2v4z"/></svg>
+      <span>Shorts</span>
+      <span class="mini-label" style="display:none">Shorts</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="showToast('Đăng ký');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10 3v2H5v16h14v-5h2v7H3V3h7zm11.25 5l-8.5 8.5-4-4-1.75 1.75 5.75 5.75 10.25-10.25L21.25 8z"/></svg>
+      <span>Đăng ký</span>
+      <span class="mini-label" style="display:none">Đăng ký</span>
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <a class="sidebar-item" href="#" onclick="showToast('Bạn của mình');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+      <span>Bạn của mình</span>
+      <span class="mini-label" style="display:none">Của bạn</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="showToast('Lịch sử xem');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+      <span>Lịch sử</span>
+      <span class="mini-label" style="display:none">Lịch sử</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="showToast('Danh sách phát');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>
+      <span>Danh sách phát</span>
+      <span class="mini-label" style="display:none">Playlist</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="showToast('Video của bạn');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+      <span>Video của bạn</span>
+      <span class="mini-label" style="display:none">Video</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="showToast('Xem sau');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M22 9V7h-2V5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2v-2h-2V9h2zm-4 10H4V5h14v14zm-8-2h2v-4h4v-2h-4V7h-2v4H6v2h4z"/></svg>
+      <span>Xem sau</span>
+      <span class="mini-label" style="display:none">Xem sau</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="showToast('Video đã thích');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+      <span>Video đã thích</span>
+      <span class="mini-label" style="display:none">Đã thích</span>
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Khám phá</div>
+    <a class="sidebar-item" href="#" onclick="filterChip('Thịnh hành');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M17.5 6.5L13 2H6C4.9 2 4 2.9 4 4v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V9l-2.5-2.5zM13 3.5l4.5 4.5H13V3.5zM9.5 17.5l-3.9-3.9 1.4-1.4 2.5 2.5 5.5-5.5 1.4 1.4-6.9 6.9z"/></svg>
+      <span>Thịnh hành</span>
+      <span class="mini-label" style="display:none">Nổi bật</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="filterChip('Âm nhạc');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+      <span>Âm nhạc</span>
+      <span class="mini-label" style="display:none">Âm nhạc</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="filterChip('Game');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5S14.67 12 15.5 12s1.5.67 1.5 1.5S16.33 15 15.5 15zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5S19.33 12 18.5 12z"/></svg>
+      <span>Game</span>
+      <span class="mini-label" style="display:none">Game</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="filterChip('Tin tức');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></svg>
+      <span>Tin tức</span>
+      <span class="mini-label" style="display:none">Tin tức</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="filterChip('Thể thao');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11 17.17L6.83 13l-1.41 1.41L11 20l12-12-1.41-1.42z"/></svg>
+      <span>Thể thao</span>
+      <span class="mini-label" style="display:none">Thể thao</span>
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <a class="sidebar-item" href="#" onclick="showToast('Cài đặt');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      <span>Cài đặt</span>
+      <span class="mini-label" style="display:none">Cài đặt</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="showToast('Báo cáo lịch sử gửi phản hồi');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/></svg>
+      <span>Gửi phản hồi</span>
+      <span class="mini-label" style="display:none">Phản hồi</span>
+    </a>
+    <a class="sidebar-item" href="#" onclick="showToast('Trợ giúp');return false;">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+      <span>Trợ giúp</span>
+      <span class="mini-label" style="display:none">Trợ giúp</span>
+    </a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main" class="mini">
+
+  <!-- HOME PAGE -->
+  <div id="homePage">
+    <!-- CHIPS -->
+    <div class="chips-bar" id="chipsBar">
+      <button class="chip active" onclick="filterChip('Tất cả', this)">Tất cả</button>
+      <button class="chip" onclick="filterChip('Âm nhạc', this)">Âm nhạc</button>
+      <button class="chip" onclick="filterChip('Game', this)">Game</button>
+      <button class="chip" onclick="filterChip('Thịnh hành', this)">Thịnh hành</button>
+      <button class="chip" onclick="filterChip('Lập trình', this)">Lập trình</button>
+      <button class="chip" onclick="filterChip('Tin tức', this)">Tin tức</button>
+      <button class="chip" onclick="filterChip('Thể thao', this)">Thể thao</button>
+      <button class="chip" onclick="filterChip('Nấu ăn', this)">Nấu ăn</button>
+      <button class="chip" onclick="filterChip('Du lịch', this)">Du lịch</button>
+      <button class="chip" onclick="filterChip('Phim ảnh', this)">Phim ảnh</button>
+      <button class="chip" onclick="filterChip('Hài hước', this)">Hài hước</button>
+      <button class="chip" onclick="filterChip('Tài liệu', this)">Tài liệu</button>
+      <button class="chip" onclick="filterChip('Khoa học', this)">Khoa học</button>
+    </div>
+
+    <!-- SHORTS -->
+    <div class="shorts-row" id="shortsRow">
+      <div class="shorts-label">
+        <span class="shorts-icon">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="white"><path d="M17.77 10.32l-1.2-.5L18 9c.93-.09 1.59-.78 1.84-1.67l-5.05-2.07a1.87 1.87 0 0 0-2.41 1.02L10.99 9H9C7.9 9 7 9.9 7 11v8c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2v-6.7c0-.84-.51-1.58-1.23-1.98zM12 18l-3-4h2v-4l3 4h-2v4z"/></svg>
+        </span>
+        Shorts
+      </div>
+      <div class="shorts-grid" id="shortsGrid"></div>
+    </div>
+
+    <!-- VIDEO GRID -->
+    <div class="video-grid" id="videoGrid"></div>
+  </div>
+
+  <!-- SEARCH RESULTS PAGE -->
+  <div id="searchPage" class="search-results">
+    <div class="chips-bar">
+      <button class="chip active">Tất cả</button>
+      <button class="chip">Video</button>
+      <button class="chip">Kênh</button>
+      <button class="chip">Danh sách phát</button>
+    </div>
+    <div class="search-list" id="searchList"></div>
+  </div>
+
+  <!-- PLAYER PAGE -->
+  <div id="playerPage" class="player-page">
+    <div class="player-main">
+      <div class="player-video-wrap" id="playerWrap">
+        <div class="player-placeholder" id="playerPlaceholder">
+          <img id="playerThumb" src="" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.7"/>
+          <div class="play-big" onclick="playVideo()">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="white"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+      </div>
+      <h1 class="player-title" id="playerTitle"></h1>
+      <div class="player-meta">
+        <span class="player-views" id="playerViews"></span>
+        <div class="player-actions">
+          <div class="like-group">
+            <button class="action-btn like" id="likeBtn" onclick="toggleLike()">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+              <span id="likeCount">0</span>
+            </button>
+            <button class="action-btn dislike" onclick="showToast('Bạn không thích video này')">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
+            </button>
+          </div>
+          <button class="action-btn" onclick="showToast('Đã chia sẻ!')">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+            Chia sẻ
+          </button>
+          <button class="action-btn" onclick="showToast('Đã lưu vào Xem sau')">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            Lưu
+          </button>
+          <button class="action-btn" onclick="showToast('Đã tải xuống')">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            Tải xuống
+          </button>
+        </div>
+      </div>
+      <div class="channel-info">
+        <div class="channel-avatar" id="playerChannelAvatar" style="width:48px;height:48px;font-size:18px;"></div>
+        <div>
+          <div style="font-weight:700;font-size:16px" id="playerChannelName"></div>
+          <div style="color:var(--text2);font-size:13px" id="playerSubCount"></div>
+        </div>
+        <div class="channel-info-right">
+          <button class="sub-btn" id="subBtn" onclick="toggleSubscribe()">Đăng ký</button>
+        </div>
+      </div>
+      <div class="description-box" onclick="toggleDesc()">
+        <div id="descText" class="desc-text desc-short"></div>
+        <div style="font-weight:600;margin-top:8px;font-size:13px" id="descToggle">...thêm</div>
+      </div>
+      <div class="comments-section">
+        <div class="comments-header" id="commentsHeader">Bình luận</div>
+        <div class="comment-input-row">
+          <div class="avatar" style="flex-shrink:0">B</div>
+          <input class="comment-input" placeholder="Thêm bình luận..." onkeydown="submitComment(event)" />
+        </div>
+        <div id="commentsList"></div>
+      </div>
+    </div>
+    <div class="player-sidebar">
+      <div class="up-next">Tiếp theo</div>
+      <div id="relatedVideos"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== DATA =====================
+const channels = [
+  { id: 1, name: "Sơn Tùng M-TP Official", subs: "6.2 triệu người đăng ký", color: "#e91e63", init: "S" },
+  { id: 2, name: "POPS Kids", subs: "3.1 triệu người đăng ký", color: "#ff9800", init: "P" },
+  { id: 3, name: "Quang Hải Vlogs", subs: "1.8 triệu người đăng ký", color: "#9c27b0", init: "Q" },
+  { id: 4, name: "Khoa Học Vui", subs: "2.5 triệu người đăng ký", color: "#00bcd4", init: "K" },
+  { id: 5, name: "LMHT Esports VN", subs: "4.4 triệu người đăng ký", color: "#f44336", init: "L" },
+  { id: 6, name: "Techzone Vietnam", subs: "980 nghìn người đăng ký", color: "#3f51b5", init: "T" },
+  { id: 7, name: "VTV Giải Trí", subs: "5.7 triệu người đăng ký", color: "#009688", init: "V" },
+  { id: 8, name: "Du lịch khắp nơi", subs: "1.2 triệu người đăng ký", color: "#ff5722", init: "D" },
+  { id: 9, name: "Bếp Việt", subs: "2.1 triệu người đăng ký", color: "#8bc34a", init: "B" },
+  { id: 10, name: "Thể Thao TV", subs: "3.3 triệu người đăng ký", color: "#03a9f4", init: "T" },
+];
+
+const PLACEHOLDER_COLORS = ['#1a237e','#4a148c','#880e4f','#1b5e20','#e65100','#0d47a1','#37474f','#006064'];
+const PLACEHOLDER_THUMBS = [
+  'https://picsum.photos/seed/vid1/480/270',
+  'https://picsum.photos/seed/vid2/480/270',
+  'https://picsum.photos/seed/vid3/480/270',
+  'https://picsum.photos/seed/vid4/480/270',
+  'https://picsum.photos/seed/vid5/480/270',
+  'https://picsum.photos/seed/vid6/480/270',
+  'https://picsum.photos/seed/vid7/480/270',
+  'https://picsum.photos/seed/vid8/480/270',
+  'https://picsum.photos/seed/vid9/480/270',
+  'https://picsum.photos/seed/vid10/480/270',
+  'https://picsum.photos/seed/vid11/480/270',
+  'https://picsum.photos/seed/vid12/480/270',
+  'https://picsum.photos/seed/vid13/480/270',
+  'https://picsum.photos/seed/vid14/480/270',
+  'https://picsum.photos/seed/vid15/480/270',
+  'https://picsum.photos/seed/vid16/480/270',
+  'https://picsum.photos/seed/vid17/480/270',
+  'https://picsum.photos/seed/vid18/480/270',
+  'https://picsum.photos/seed/vid19/480/270',
+  'https://picsum.photos/seed/vid20/480/270',
+];
+
+const SHORT_THUMBS = [
+  'https://picsum.photos/seed/short1/270/480',
+  'https://picsum.photos/seed/short2/270/480',
+  'https://picsum.photos/seed/short3/270/480',
+  'https://picsum.photos/seed/short4/270/480',
+  'https://picsum.photos/seed/short5/270/480',
+  'https://picsum.photos/seed/short6/270/480',
+];
+
+const rawVideos = [
+  { id: 1, title: "MUỘN RỒI MÀ SAO CÒN - Sơn Tùng M-TP | Official Music Video", channel: 1, views: "245 triệu lượt xem", ago: "3 năm trước", duration: "4:23", progress: 65, tag: "Âm nhạc", likes: "2.1 triệu", desc: "MUỘN RỒI MÀ SAO CÒN là ca khúc thuộc album đầu tay của Sơn Tùng M-TP, phát hành năm 2021. Bài hát ngay lập tức leo lên vị trí số 1 nhiều bảng xếp hạng..." },
+  { id: 2, title: "10 Sự Thật Thú Vị Về Vũ Trụ Mà Bạn Chưa Biết", channel: 4, views: "12 triệu lượt xem", ago: "8 tháng trước", duration: "18:42", progress: 0, tag: "Khoa học", likes: "540 nghìn", desc: "Khám phá những bí ẩn kỳ diệu nhất của vũ trụ, từ hố đen đến lỗ sâu không gian, và những hiện tượng vật lý lạ lùng nhất mà con người biết đến..." },
+  { id: 3, title: "Hướng Dẫn Học React Từ Đầu - Dự Án Thực Tế 2024", channel: 6, views: "3.2 triệu lượt xem", ago: "1 năm trước", duration: "2:34:15", progress: 30, tag: "Lập trình", likes: "128 nghìn", desc: "Khoá học React đầy đủ nhất tiếng Việt, từ cơ bản đến nâng cao với dự án thực tế. Bao gồm: Component, Hooks, Context API, Redux, React Router..." },
+  { id: 4, title: "Highlight VCK AFF Cup 2024: Việt Nam 3-0 Indonesia", channel: 10, views: "8.7 triệu lượt xem", ago: "2 tuần trước", duration: "9:55", progress: 0, tag: "Thể thao", likes: "320 nghìn", desc: "Toàn bộ highlight trận đấu Việt Nam vs Indonesia tại vòng chung kết AFF Cup 2024. Đội tuyển Việt Nam thắng 3-0 với màn trình diễn xuất sắc..." },
+  { id: 5, title: "Phở Bò Truyền Thống - Bí Quyết Nước Dùng Trong Veo | Bếp Việt", channel: 9, views: "4.1 triệu lượt xem", ago: "5 tháng trước", duration: "22:18", progress: 80, tag: "Nấu ăn", likes: "215 nghìn", desc: "Công thức phở bò truyền thống của người Hà Nội với nước dùng trong vắt, ngọt tự nhiên từ xương ống và các gia vị đặc biệt..." },
+  { id: 6, title: "Khám Phá Hội An Về Đêm - Thành Phố Cổ Đẹp Như Mơ", channel: 8, views: "6.5 triệu lượt xem", ago: "7 tháng trước", duration: "14:30", progress: 0, tag: "Du lịch", likes: "290 nghìn", desc: "Hội An về đêm với hàng nghìn chiếc đèn lồng lung linh, phản chiếu xuống dòng sông Thu Bồn tạo nên khung cảnh huyền ảo không nơi nào có được..." },
+  { id: 7, title: "LMHT | T1 Faker Thần Thánh - 1v9 Carry Siêu Đẳng Cấp", channel: 5, views: "11 triệu lượt xem", ago: "3 tuần trước", duration: "16:47", progress: 45, tag: "Game", likes: "680 nghìn", desc: "Faker tiếp tục thể hiện đẳng cấp huyền thoại với màn 1v9 không thể tin được trong trận đấu Playoffs LCK mùa Hè 2024..." },
+  { id: 8, title: "Review iPhone 16 Pro Max Sau 6 Tháng Sử Dụng - Có Đáng Mua?", channel: 6, views: "2.8 triệu lượt xem", ago: "6 tháng trước", duration: "27:05", progress: 15, tag: "Công nghệ", likes: "92 nghìn", desc: "Sau 6 tháng sử dụng iPhone 16 Pro Max, liệu chiếc điện thoại này có còn xứng đáng với mức giá cao ngất ngưởng? Hãy cùng xem đánh giá chi tiết..." },
+  { id: 9, title: "Bản Tin Thời Sự 19h VTV1 Ngày 24/05/2026", channel: 7, views: "890 nghìn lượt xem", ago: "1 ngày trước", duration: "31:22", progress: 0, tag: "Tin tức", likes: "18 nghìn", desc: "Bản tin thời sự tổng hợp các tin tức nóng nhất trong ngày 24/05/2026, bao gồm các vấn đề kinh tế, chính trị, xã hội trong nước và quốc tế..." },
+  { id: 10, title: "Em Gái Mưa - Hương Tràm | Lyric Video | Nhạc Việt Buồn Hay Nhất", channel: 1, views: "156 triệu lượt xem", ago: "4 năm trước", duration: "5:12", progress: 0, tag: "Âm nhạc", likes: "1.8 triệu", desc: "Em Gái Mưa - một trong những bài hát Việt Nam được nghe nhiều nhất mọi thời đại. Giọng ca của Hương Tràm như tiếng mưa nhẹ nhàng chạm vào tâm hồn..." },
+  { id: 11, title: "Vlog Hà Nội - Một Ngày Ăn Hết Phố Cổ 36 Phố Phường", channel: 3, views: "5.2 triệu lượt xem", ago: "4 tháng trước", duration: "35:18", progress: 0, tag: "Du lịch", likes: "245 nghìn", desc: "Cùng mình khám phá hết 36 phố phường Hà Nội trong một ngày, thưởng thức tất cả các món ăn đường phố nổi tiếng nhất của Thủ đô..." },
+  { id: 12, title: "Python AI - Tạo ChatBot Thông Minh Chỉ Trong 30 Phút", channel: 6, views: "1.5 triệu lượt xem", ago: "2 tháng trước", duration: "28:40", progress: 0, tag: "Lập trình", likes: "78 nghìn", desc: "Hướng dẫn tạo ChatBot AI thông minh bằng Python và OpenAI API chỉ trong 30 phút. Không cần kinh nghiệm lập trình trước đó..." },
+  { id: 13, title: "Top 10 Trận Đấu Bóng Đá Kinh Điển Nhất Lịch Sử Champions League", channel: 10, views: "9.3 triệu lượt xem", ago: "5 tháng trước", duration: "45:00", progress: 0, tag: "Thể thao", likes: "410 nghìn", desc: "Những trận đấu Champions League đỉnh cao nhất từ trước đến nay, từ những pha ngược dòng không tưởng đến những trận chung kết huyền thoại..." },
+  { id: 14, title: "Bí Mật Của Bạch Tuộc - Sinh Vật Thông Minh Nhất Đại Dương", channel: 4, views: "7.1 triệu lượt xem", ago: "1 năm trước", duration: "21:55", progress: 60, tag: "Khoa học", likes: "360 nghìn", desc: "Bạch tuộc có trí thông minh đáng kinh ngạc với 9 bộ não và có khả năng giải quyết vấn đề, sử dụng công cụ, và thậm chí nhận ra khuôn mặt người..." },
+  { id: 15, title: "Gà Rán KFC Tự Làm Tại Nhà - Giòn Tan Không Thua Ngoài Hàng", channel: 9, views: "3.6 triệu lượt xem", ago: "8 tháng trước", duration: "17:30", progress: 0, tag: "Nấu ăn", likes: "180 nghìn", desc: "Công thức gà rán KFC chuẩn vị tại nhà với bí quyết tẩm ướp 11 loại gia vị bí mật, chiên giòn tan không kém gì ngoài hàng..." },
+  { id: 16, title: "Hành Trình 30 Ngày Khám Phá Nhật Bản - Tất Cả Những Gì Bạn Cần Biết", channel: 8, views: "8.9 triệu lượt xem", ago: "10 tháng trước", duration: "1:12:00", progress: 20, tag: "Du lịch", likes: "520 nghìn", desc: "Hành trình 30 ngày xuyên Nhật Bản từ Tokyo đến Osaka, Kyoto, Hiroshima và nhiều tỉnh thành khác. Tất cả chi phí, địa điểm và kinh nghiệm..." },
+  { id: 17, title: "Minecraft Hardcore - Thử Thách Sống Sót 100 Ngày Trong Thế Giới Ngẫu Nhiên", channel: 5, views: "4.7 triệu lượt xem", ago: "3 tháng trước", duration: "1:34:22", progress: 0, tag: "Game", likes: "295 nghìn", desc: "Thử thách sống sót 100 ngày trong Minecraft Hardcore với thế giới ngẫu nhiên khắc nghiệt nhất. Mỗi lần chết là tất cả kết thúc..." },
+  { id: 18, title: "Cười Vỡ Bụng Với Những Tình Huống Hài Hước Nhất 2024", channel: 7, views: "13 triệu lượt xem", ago: "2 tháng trước", duration: "11:18", progress: 0, tag: "Hài hước", likes: "730 nghìn", desc: "Tổng hợp những tình huống hài hước nhất, bất ngờ nhất được ghi lại trong năm 2024. Đảm bảo bạn sẽ không nhịn được cười..." },
+  { id: 19, title: "Lịch Sử Việt Nam - Từ Thời Hùng Vương Đến Ngày Nay | Tập 1", channel: 4, views: "2.1 triệu lượt xem", ago: "1 năm trước", duration: "42:15", progress: 0, tag: "Tài liệu", likes: "148 nghìn", desc: "Hành trình 4000 năm lịch sử hào hùng của dân tộc Việt Nam, từ thời các Vua Hùng dựng nước đến cuộc kháng chiến chống Pháp, chống Mỹ và độc lập thống nhất..." },
+  { id: 20, title: "Thịnh Hành Tuần Này - Top 10 Video Hot Nhất Việt Nam", channel: 7, views: "1.8 triệu lượt xem", ago: "3 ngày trước", duration: "8:30", progress: 0, tag: "Thịnh hành", likes: "64 nghìn", desc: "Tổng hợp 10 video được xem nhiều nhất Việt Nam trong tuần này, bao gồm âm nhạc, game, vlog và nhiều thể loại khác..." },
+];
+
+const shorts = [
+  { id: "s1", title: "Mẹo Cắt Hành Không Chảy Nước Mắt", views: "12 triệu lượt xem" },
+  { id: "s2", title: "Khoảnh Khắc Bàn Thắng Siêu Đẳng", views: "8.3 triệu lượt xem" },
+  { id: "s3", title: "Faker Outplay Không Thể Tin Được", views: "23 triệu lượt xem" },
+  { id: "s4", title: "Du lịch Đà Lạt chỉ với 500K", views: "5.1 triệu lượt xem" },
+  { id: "s5", title: "Code 1 Trang Web Trong 60 Giây", views: "9.7 triệu lượt xem" },
+  { id: "s6", title: "Mẹo Học Tiếng Anh Siêu Nhanh", views: "15 triệu lượt xem" },
+];
+
+const comments = [
+  { user: "Minh Khoa", init: "M", color: "#1976d2", text: "Video hay quá! Cảm ơn bạn đã chia sẻ nội dung chất lượng như vậy 🔥", ago: "2 ngày trước", likes: 1200 },
+  { user: "Thùy Linh", init: "T", color: "#e91e63", text: "Mình xem đi xem lại không biết bao nhiêu lần rồi mà vẫn không chán. Bạn làm nội dung rất tốt!", ago: "5 ngày trước", likes: 876 },
+  { user: "Hoàng Anh", init: "H", color: "#ff9800", text: "Nội dung như này mới thực sự đáng xem. Subscribe ngay không cần suy nghĩ!", ago: "1 tuần trước", likes: 654 },
+  { user: "Lan Anh", init: "L", color: "#9c27b0", text: "Giải thích rất dễ hiểu, mình đã học được rất nhiều điều mới từ video này. Cảm ơn bạn nhiều!", ago: "1 tuần trước", likes: 432 },
+  { user: "Công Tú", init: "C", color: "#00897b", text: "Ôi trời ơi, hay quá đi! Lâu lắm mới thấy video Việt Nam chất lượng như thế này", ago: "2 tuần trước", likes: 321 },
+];
+
+// ===================== STATE =====================
+let sidebarOpen = false;
+let sidebarMini = true;
+let isDark = true;
+let currentVideo = null;
+let liked = false;
+let subscribed = false;
+let descExpanded = false;
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded', () => {
+  renderShorts();
+  renderGrid(rawVideos);
+});
+
+function getVideo(id) {
+  return rawVideos.find(v => v.id === id);
+}
+
+// ===================== SIDEBAR =====================
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const mn = document.getElementById('main');
+  if (window.innerWidth < 900) {
+    sb.classList.toggle('open');
+  } else {
+    sidebarMini = !sidebarMini;
+    sb.classList.toggle('mini', sidebarMini);
+    mn.classList.toggle('mini', sidebarMini);
+    mn.classList.toggle('full', !sidebarMini);
+  }
+}
+
+// ===================== THEME =====================
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('light', !isDark);
+  showToast(isDark ? 'Đã chuyển sang chế độ tối' : 'Đã chuyển sang chế độ sáng');
+}
+
+// ===================== AUTH =====================
+function signIn() {
+  const userArea = document.getElementById('userArea');
+  userArea.innerHTML = '<div class="avatar" title="Tài khoản của bạn">B</div>';
+  showToast('Đã đăng nhập thành công!');
+}
+
+// ===================== CHIPS =====================
+function filterChip(name, btn) {
+  if (btn) {
+    document.querySelectorAll('.chips-bar .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  if (name === 'Tất cả') { renderGrid(rawVideos); return; }
+  const filtered = rawVideos.filter(v => v.tag === name || v.title.toLowerCase().includes(name.toLowerCase()));
+  renderGrid(filtered.length ? filtered : rawVideos);
+  if (name !== 'Tất cả') showToast('Lọc: ' + name);
+}
+
+// ===================== SEARCH =====================
+function doSearch(e) {
+  e.preventDefault();
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+  const results = rawVideos.filter(v =>
+    v.title.toLowerCase().includes(q.toLowerCase()) ||
+    channels[v.channel - 1].name.toLowerCase().includes(q.toLowerCase()) ||
+    v.tag.toLowerCase().includes(q.toLowerCase())
+  );
+  showSearchPage(results, q);
+}
+
+function showSearchPage(results, q) {
+  document.getElementById('homePage').style.display = 'none';
+  document.getElementById('playerPage').classList.remove('show');
+  const sp = document.getElementById('searchPage');
+  sp.classList.add('show');
+  const list = document.getElementById('searchList');
+  if (!results.length) {
+    list.innerHTML = `<div style="padding:40px;text-align:center;color:var(--text2)">Không tìm thấy kết quả cho "<strong>${q}</strong>"</div>`;
+    return;
+  }
+  list.innerHTML = results.map((v, i) => {
+    const ch = channels[v.channel - 1];
+    return `<div class="search-item" onclick="openVideo(${v.id})">
+      <div class="search-thumb"><img src="${PLACEHOLDER_THUMBS[v.id % PLACEHOLDER_THUMBS.length]}" alt="" loading="lazy"/></div>
+      <div class="search-info">
+        <div class="search-title">${v.title}</div>
+        <div class="search-meta">${v.views} · ${v.ago}</div>
+        <div class="search-meta" style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+          <div style="width:20px;height:20px;border-radius:50%;background:${ch.color};display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff">${ch.init}</div>
+          ${ch.name}
+        </div>
+        <div class="search-desc">${v.desc.substring(0, 120)}...</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== HOME =====================
+function goHome() {
+  document.getElementById('homePage').style.display = '';
+  document.getElementById('playerPage').classList.remove('show');
+  document.getElementById('searchPage').classList.remove('show');
+  document.getElementById('searchInput').value = '';
+  document.querySelectorAll('#sidebar .sidebar-item').forEach(i => i.classList.remove('active'));
+  document.querySelector('#sidebar .sidebar-item').classList.add('active');
+}
+
+// ===================== SHORTS =====================
+function renderShorts() {
+  const grid = document.getElementById('shortsGrid');
+  grid.innerHTML = shorts.map((s, i) => `
+    <div class="short-card" onclick="showToast('Short: ${s.title}')">
+      <div class="short-thumb"><img src="${SHORT_THUMBS[i % SHORT_THUMBS.length]}" alt="" loading="lazy"/></div>
+      <div class="short-info">
+        <div class="short-title">${s.title}</div>
+        <div class="short-views">${s.views}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ===================== VIDEO GRID =====================
+function renderGrid(videos) {
+  const grid = document.getElementById('videoGrid');
+  grid.innerHTML = videos.map((v, idx) => {
+    const ch = channels[v.channel - 1];
+    const thumb = PLACEHOLDER_THUMBS[v.id % PLACEHOLDER_THUMBS.length];
+    return `
+    <div class="video-card" onclick="openVideo(${v.id})">
+      <div class="thumb-wrap">
+        <img src="${thumb}" alt="${v.title}" loading="lazy" />
+        <span class="duration">${v.duration}</span>
+        ${v.progress ? `<div class="progress-bar" style="width:${v.progress}%"></div>` : ''}
+      </div>
+      <div class="video-info">
+        <div class="channel-avatar" style="background:${ch.color}">${ch.init}</div>
+        <div class="video-meta">
+          <div class="video-title">${v.title}</div>
+          <div class="video-channel">${ch.name}<span class="verified-icon"></span></div>
+          <div class="video-stats">${v.views} · ${v.ago}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== VIDEO PLAYER =====================
+function openVideo(id) {
+  const v = getVideo(id);
+  if (!v) return;
+  currentVideo = v;
+  liked = false;
+  subscribed = false;
+  descExpanded = false;
+
+  const ch = channels[v.channel - 1];
+  const thumb = PLACEHOLDER_THUMBS[v.id % PLACEHOLDER_THUMBS.length];
+
+  document.getElementById('playerThumb').src = thumb;
+  document.getElementById('playerTitle').textContent = v.title;
+  document.getElementById('playerViews').textContent = `${v.views} · ${v.ago}`;
+  document.getElementById('likeCount').textContent = v.likes;
+  document.getElementById('playerChannelAvatar').textContent = ch.init;
+  document.getElementById('playerChannelAvatar').style.background = ch.color;
+  document.getElementById('playerChannelName').textContent = ch.name;
+  document.getElementById('playerSubCount').textContent = ch.subs;
+  document.getElementById('likeBtn').style.color = '';
+  document.getElementById('subBtn').textContent = 'Đăng ký';
+  document.getElementById('subBtn').className = 'sub-btn';
+  document.getElementById('descText').textContent = v.desc;
+  document.getElementById('descText').className = 'desc-text desc-short';
+  document.getElementById('descToggle').textContent = '...thêm';
+  document.getElementById('commentsHeader').textContent = `${(Math.floor(Math.random()*8000)+500).toLocaleString()} bình luận`;
+
+  renderComments();
+  renderRelated(id);
+
+  document.getElementById('homePage').style.display = 'none';
+  document.getElementById('searchPage').classList.remove('show');
+  document.getElementById('playerPlaceholder').style.display = 'flex';
+  document.getElementById('playerPage').classList.add('show');
+  window.scrollTo(0, 0);
+}
+
+function playVideo() {
+  const wrap = document.getElementById('playerWrap');
+  const placeholder = document.getElementById('playerPlaceholder');
+  placeholder.style.display = 'none';
+  // Embed a color block as "playing" animation
+  const playing = document.createElement('div');
+  playing.style.cssText = 'position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;';
+  const bar = document.createElement('div');
+  bar.style.cssText = 'display:flex;gap:4px;align-items:flex-end;height:40px;';
+  for (let i = 0; i < 8; i++) {
+    const b = document.createElement('div');
+    const h = [20,35,15,40,25,30,18,38][i];
+    b.style.cssText = `width:6px;height:${h}px;background:var(--red);border-radius:3px;animation:equalizer 0.8s ${i*0.1}s ease-in-out infinite alternate;`;
+    bar.appendChild(b);
+  }
+  const lbl = document.createElement('div');
+  lbl.style.cssText = 'color:#aaa;font-size:14px;';
+  lbl.textContent = '▶ Đang phát · ' + (currentVideo ? currentVideo.title.substring(0, 40) + '...' : '');
+  playing.appendChild(bar);
+  playing.appendChild(lbl);
+  playing.onclick = () => showToast('Tạm dừng');
+  wrap.appendChild(playing);
+
+  if (!document.getElementById('eqStyle')) {
+    const s = document.createElement('style');
+    s.id = 'eqStyle';
+    s.textContent = '@keyframes equalizer{0%{transform:scaleY(0.4)}100%{transform:scaleY(1)}}';
+    document.head.appendChild(s);
+  }
+  showToast('Đang phát: ' + (currentVideo ? currentVideo.title.substring(0, 30) + '...' : ''));
+}
+
+function renderComments() {
+  const list = document.getElementById('commentsList');
+  list.innerHTML = comments.map(c => `
+    <div class="comment">
+      <div class="comment-avatar" style="background:${c.color}">${c.init}</div>
+      <div class="comment-body">
+        <div class="comment-author">${c.user} <span>${c.ago}</span></div>
+        <div class="comment-text">${c.text}</div>
+        <div class="comment-actions">
+          <button class="cmt-btn" onclick="this.style.color='var(--text)';this.querySelector('span').textContent=String(parseInt(this.querySelector('span').textContent.replace(/[^\d]/g,'').replace('','0'))+1)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+            <span>${c.likes >= 1000 ? (c.likes/1000).toFixed(1) + 'N' : c.likes}</span>
+          </button>
+          <button class="cmt-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
+          </button>
+          <button class="cmt-btn" onclick="showToast('Trả lời bình luận')">Trả lời</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderRelated(currentId) {
+  const container = document.getElementById('relatedVideos');
+  const related = rawVideos.filter(v => v.id !== currentId);
+  container.innerHTML = related.map(v => {
+    const ch = channels[v.channel - 1];
+    const thumb = PLACEHOLDER_THUMBS[v.id % PLACEHOLDER_THUMBS.length];
+    return `
+    <div class="mini-video-card" onclick="openVideo(${v.id})">
+      <div class="mini-thumb">
+        <img src="${thumb}" alt="" loading="lazy"/>
+        <span class="duration">${v.duration}</span>
+      </div>
+      <div class="mini-info">
+        <div class="mini-title">${v.title}</div>
+        <div class="mini-channel">${ch.name}</div>
+        <div class="mini-channel">${v.views}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function submitComment(e) {
+  if (e.key !== 'Enter') return;
+  const input = e.target;
+  const text = input.value.trim();
+  if (!text) return;
+  const list = document.getElementById('commentsList');
+  const newComment = `
+    <div class="comment" style="border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:16px;">
+      <div class="comment-avatar" style="background:#065fd4">B</div>
+      <div class="comment-body">
+        <div class="comment-author">Bạn <span>Vừa xong</span></div>
+        <div class="comment-text">${text}</div>
+        <div class="comment-actions">
+          <button class="cmt-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg><span>0</span></button>
+          <button class="cmt-btn" onclick="showToast('Trả lời bình luận')">Trả lời</button>
+        </div>
+      </div>
+    </div>`;
+  list.insertAdjacentHTML('afterbegin', newComment);
+  input.value = '';
+  showToast('Đã đăng bình luận');
+}
+
+// ===================== LIKE / SUBSCRIBE =====================
+function toggleLike() {
+  liked = !liked;
+  const btn = document.getElementById('likeBtn');
+  const countEl = document.getElementById('likeCount');
+  const v = currentVideo;
+  if (!v) return;
+  const base = parseInt(v.likes.replace(/[^0-9]/g, '')) || 0;
+  const mult = v.likes.includes('triệu') ? 1000000 : v.likes.includes('nghìn') ? 1000 : 1;
+  const num = base * mult;
+  const newNum = liked ? num + 1 : num;
+  const display = newNum >= 1000000 ? (newNum/1000000).toFixed(1) + ' triệu' : newNum >= 1000 ? (newNum/1000).toFixed(0) + ' nghìn' : String(newNum);
+  countEl.textContent = display;
+  btn.style.color = liked ? '#3ea6ff' : '';
+  showToast(liked ? 'Đã thích video' : 'Đã bỏ thích');
+}
+
+function toggleSubscribe() {
+  subscribed = !subscribed;
+  const btn = document.getElementById('subBtn');
+  btn.textContent = subscribed ? 'Đã đăng ký' : 'Đăng ký';
+  btn.className = 'sub-btn' + (subscribed ? ' subscribed' : '');
+  showToast(subscribed ? 'Đã đăng ký kênh!' : 'Đã hủy đăng ký');
+}
+
+function toggleDesc() {
+  descExpanded = !descExpanded;
+  const el = document.getElementById('descText');
+  const tog = document.getElementById('descToggle');
+  el.className = 'desc-text' + (descExpanded ? '' : ' desc-short');
+  tog.textContent = descExpanded ? 'Ẩn bớt' : '...thêm';
+}
+
+// ===================== TOAST =====================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===================== KEYBOARD SHORTCUTS =====================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const pp = document.getElementById('playerPage');
+    if (pp.classList.contains('show')) goHome();
+  }
+  if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
+  }
+});
+</script>
+</body>
+</html>
